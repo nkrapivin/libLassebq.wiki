@@ -8,7 +8,7 @@ libLassebq is an experimental modding SDK for YYC games, featuring a GMLua backe
 - The Swords of Ditto, 1.17.05-205 STM, Windows Steam, OneBitBeyond & Devolver Digital. COMING SOON(!)
 
 ## Installation
-Extract the libLassebq package to your game folder, then run `llbqInjector.exe` OR open the game's data.win in UndertaleModTool and run the `llbqInjector.csx` script if you already have UndertaleModTool.
+Extract the libLassebq package to your game folder, then open the game's `data.win` in UndertaleModTool and run the `llbqInjector.csx` script.
 
 Then run the game and *observe the magic.*
 
