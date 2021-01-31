@@ -5,7 +5,7 @@ libLassebq is an experimental modding SDK for YYC games, featuring a GMLua backe
 ## Supported Games (Name, Version, OS/Platform, Developer/Publisher)
 - Katana ZERO, v1.0.5, Windows Steam, Askiisoft.
 - Katana ZERO, v1.0.5, Windows GOG, Askiisoft. COMING SOON(!)
-- The Swords of Ditto, 1.17.05-205 STM, Windows Steam, OneBitBeyond & Devolver Digital. COMING SOON(!)(and Juju won't stop me)
+- The Swords of Ditto, 1.17.05-205 STM, Windows Steam, OneBitBeyond & Devolver Digital. COMING SOON(!)
 
 ## Installation
 Extract the libLassebq package to your game folder, then run `llbqInjector.exe` OR open the game's data.win in UndertaleModTool and run the `llbqInjector.csx` script if you already have UndertaleModTool.
@@ -169,4 +169,4 @@ This is intentional and will not be removed.
 
 ### The Swords of Ditto
 
-Coming soon. (pug)
+Coming soon. 
