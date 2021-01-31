@@ -134,6 +134,8 @@ To do anything meaningful, you'd want to replace or append your code to an objec
 
 By default, libLassebq will provide an empty persistent object named `obj_libLassebq` added to the first room of the game, you are safe to replace any events in it, Create and Game Start will work too.
 
+Although you can use any object in the game.
+
 To replace an event, you declare a function named `objectName_eventName` that takes two arguments (both are lightuserdata).
 
 For example:
@@ -147,6 +149,24 @@ function obj_libLassebq_Create(_pSelf, _pOther)
 end
 ```
 
+If an event already exists, your Lua function will be executed after it. Same for scripts, if a script had already added it's function, your function will be executed after it. The order of execution is defined by order of the scripts in `loadlist.txt`.
+
 Here's a list of valid event names: https://github.com/nkrapivin/libLassebq/blob/master/libLassebq/Data.cpp#L10
 
 Collision events are named `Collision_ObjectNameHere`, e.g. `Collision_obj_libLassebq`.
+
+## Game Specific
+
+### Katana ZERO
+
+libLassebq will overwrite the game version in the main menu, to notify that this game is modified.
+
+And it will also add a huge moving rectangle with bloody red text on it to the speedrun results room, notifying that this speedrun should not be trusted, as the game has been modified.
+
+Also, any replacements to `obj_speedrun_results_screen` are ignored, that means any Lua functions referencing that object will not be executed.
+
+This is intentional and will not be removed.
+
+### The Swords of Ditto
+
+Coming soon. (pug)
