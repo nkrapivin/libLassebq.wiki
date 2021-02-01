@@ -124,6 +124,10 @@ Valid lines:
 
 - `ignoreLuaErrors` - will ignore Lua errors, this is very evil and should not be used unless you really have to.
 
+- `noConsole` - won't allocate the console window when starting up.
+
+- `waitForDebugger` - will wait for the Visual Studio's debugger after loading the config in the config loader function.
+
 Invalid or empty lines are simply ignored.
 
 ### Adding new scripts (Loadlist file)
