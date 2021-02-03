@@ -4,8 +4,8 @@ libLassebq is an experimental modding SDK for YYC games, featuring a GMLua backe
 
 ## Supported Games (Name, Version, OS/Platform, Developer/Publisher)
 - Katana ZERO, v1.0.5, Windows Steam, Askiisoft.
-- Katana ZERO, v1.0.5, Windows GOG, Askiisoft. COMING SOON(!)
-- The Swords of Ditto, 1.17.05-205 STM, Windows Steam, OneBitBeyond & Devolver Digital. COMING SOON(!)
+- Katana ZERO, v1.0.5, Windows GOG, Askiisoft.
+- The Swords of Ditto, 1.17.05-205 STM, Windows Steam, OneBitBeyond & Devolver Digital. **COMING SOON(!)**
 
 ## Installation
 Extract the libLassebq package to your game folder, then open the game's `data.win` in UndertaleModTool and run the `llbqInjector.csx` script.
@@ -87,6 +87,20 @@ instid - can be an integer (if you already know the instance id), or a number, i
 This function is very useful if you want to loop through all instances and want to get variable values from them e.g. by using `GMLua_getvar`.
 
 Returns the pointer to an instance as lightuserdata that has an id `instid`.
+
+### GMLua_ignoreArgc
+`GMLua_ignoreArgc(boolean:doIgnore)`
+
+doIgnore - ignore argument count? (true) or don't? (false)
+
+This function was designed as a hack for some built-ins such as `gif_add_surface` or `game_get_speed` that accept extra arguments,
+but the argument count doesn't reflect that, or their argument count is wrong, so libLassebq throws an error, because there are more (or less) arguments than expected, but in the GM documentation and the GM IDE all is fine.
+
+Please don't use this function for anything else, it is only for cursed built-in runtime functions.
+
+This function is global, meaning it will affect all functions and all Lua scripts.
+
+Returns nothing.
 
 ### Runtime functions
 
