@@ -187,4 +187,10 @@ This is intentional and will not be removed.
 
 ### The Swords of Ditto
 
-Coming soon. 
+This game doesn't like when a new object is added, as such you cannot use `obj_libLassebq` in your mods,
+
+please use any other persistent object.
+
+Oh, also the installation method is different, we can't edit the .win, but we can proxy around an extension Ditto is already using `ram.dll`.
+
+For more information, see `README_Ditto.txt` in the Ditto package of libLassebq.
