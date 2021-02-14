@@ -23,73 +23,39 @@ Using GMLua's API may be a bit tricky, but once you get it, it becomes really po
 Your libLassebq package should come with a `test.lua` file with some very basic explanation of the functions. But if you still don't get how to use it, here's the information about GMLua functions:
 
 ### GMLua_getvar
-`GMLua_getvar(inst:lightuserdata, varid:integer)`
+`GMLua_getvar(inst:lightuserdata, varid:GMLVar, [arrayIndex:integer])`
 
-inst - `_pSelf`/`_pOther`/`_pGlobal` or any other pointer to an instance (for example one returned by `GMLua_instToPtr`)
+inst - `_pSelf`/`_pOther`/`_pGlobal` or any other GMLInstance. (for example one returned by `GMLua_inst`)
 
 varid - a `GMLVar_` constant.
+
+arrayIndex - only used if `GMLVar_` is a builtin variable, accesses a builtin array variable.
 
 Returns the value of the variable.
 
 ### GMLua_setvar
-`GMLua_setvar(inst:lightuserdata, varid:integer, Rvalue)`
+`GMLua_setvar(inst:lightuserdata, varid:integer, Rvalue, [arrayIndex:integer])`
 
-inst - `_pSelf`/`_pOther`/`_pGlobal` or any other pointer to an instance (for example one returned by `GMLua_instToPtr`)
+inst - `_pSelf`/`_pOther`/`_pGlobal` or any other GMLInstance. (for example one returned by `GMLua_inst`)
 
 varid - a `GMLVar_` constant.
 
 Rvalue - can be any type, the value you want to assign to the variable.
+
+arrayIndex - only used if `GMLVar_` is a builtin variable, accesses a builtin array variable.
 
 Sets the variable that has an id `varid` to the value `Rvalue`.
 
 Returns nothing.
 
-### GMLua_getvarb
-`GMLua_getvarb(inst:lightuserdata, varid:integer, [optional,def=false] isGMLBVar:boolean, [optional,def=ARRAY_INDEX_NO_INDEX] arrayIndex:integer)`
-
-inst - `_pSelf`/`_pOther`/`_pGlobal` or any other pointer to an instance (for example one returned by `GMLua_instToPtr`)
-
-varid - a `GMLVar_` or `GMLBVar_` constant.
-
-isGMLBVar - is `varid` a `GMLBVar_` constant and NOT `GMLVar_`?
-
-arrayIndex - used in built-in variables such as `alarm` that are an array.
-
-Only use this function for built-in instance variables such as `x/y/image_index/sprite_index` or engine variables such as `fps/fps_real/working_directory`.
-
-Since GameMaker only properly exposes built-in variables that are actually used by the game, if you want to use variables that are *not* used by the game (e.g. `game_save_id`), you need to use `GMLBVar_` constants and set the `isGMLBVar` argument to true, otherwise the behaviour is undefined.
-
-Returns the value of the variable.
-
-### GMLua_setvarb
-`GMLua_setvarb(inst:lightuserdata, varid:integer, Rvalue, [optional,def=false] isGMLBVar:boolean, [optional,def=ARRAY_INDEX_NO_INDEX] arrayIndex:integer)`
-
-inst - `_pSelf`/`_pOther`/`_pGlobal` or any other pointer to an instance (for example one returned by `GMLua_instToPtr`)
-
-varid - a `GMLVar_` or `GMLBVar_` constant.
-
-Rvalue - can be any type, the value you want to assign to the variable.
-
-isGMLBVar - is `varid` a `GMLBVar_` constant and NOT `GMLVar_`?
-
-arrayIndex - used in built-in variables such as `alarm` that are an array.
-
-Only use this function for built-in instance variables such as `x/y/image_index/sprite_index` or engine variables such as `fps/fps_real/working_directory`.
-
-Since GameMaker only properly exposes built-in variables that are actually used by the game, if you want to use variables that are *not* used by the game (e.g. `game_save_id`), you need to use `GMLBVar_` constants and set the `isGMLBVar` argument to true, otherwise the behaviour is undefined.
-
-You ***cannot*** assign any value to variables such as `fps` or `fps_real` or `delta_time`, read GM docs for more info about such variables, doing so will result in an error, and your function will be ended prematurely.
-
-Returns nothing.
-
-### GMLua_instToPtr
-`GMLua_instToPtr(instid:integer or number)`
+### GMLua_inst
+`GMLua_inst(instid:integer or number)`
 
 instid - can be an integer (if you already know the instance id), or a number, if you got one from a GM function (they all treat instance ids as numbers).
 
 This function is very useful if you want to loop through all instances and want to get variable values from them e.g. by using `GMLua_getvar`.
 
-Returns the pointer to an instance as lightuserdata that has an id `instid`.
+Returns GMLInstance which `id` variable is equal to `instid`.
 
 ### GMLua_ignoreArgc
 `GMLua_ignoreArgc(boolean:doIgnore)`
@@ -104,6 +70,42 @@ Please don't use this function for anything else, it is only for cursed built-in
 This function is global, meaning it will affect all functions and all Lua scripts.
 
 Returns nothing.
+
+### Metamethods
+
+GMLInstances have two metamethods, `__index` and `__newindex`.
+
+With these, you can access instance variables as if you were accessing an array, e.g.:
+```lua
+local myX = _pSelf.x
+local myY = _pSelf.y
+```
+
+Or global/builtin variables:
+```lua
+local myFPS = _pGlobal.fps
+local myDir = _pGlobal.program_directory
+local myGlistenerX = _pGlobal.listener_x
+```
+
+This does not work with alarms and any other built-ins which are arrays, you have to either do helper methods:
+```lua
+-- helpers
+-- return alarm[_ind]
+function getalarm(_pSelf, _ind)
+	return GMLua_getvar(_pSelf, GMLVar_alarm, _ind)
+end
+
+-- alarm[_ind] = _val
+function setalarm(_pSelf, _ind, _val)
+	return GMLua_setvar(_pSelf, GMLVar_alarm, _val, _ind)
+end
+
+local myAlarm0 = getalarm(_pSelf, 0)
+setalarm(_pSelf, 0, 222)
+```
+
+Or use functions such as `alarm_set`/`alarm_get` OR `instance_find` instead of `instance_id` array.
 
 ### Runtime functions
 
@@ -145,6 +147,8 @@ Valid lines:
 
 - `waitForDebugger` - will wait for the Visual Studio's debugger after loading the config in the config loader function.
 
+- `addScripts` - reserved.
+
 Invalid or empty lines are simply ignored.
 
 ### Adding new scripts (Loadlist file)
@@ -165,7 +169,7 @@ function obj_libLassebq_Create(_pSelf, _pOther)
     --[[
         _pSelf is the pointer to your current instance (here, it's a pointer to an instance of obj_libLassebq).
         _pOther is only used in Collision events, points to an instance that collided with _pSelf,
-        at any other times it points to any random instance and should NOT be used.
+        at any other times it points to any random instance (or even the same as _pSelf) and should NOT be used.
     ]]--
 end
 ```
