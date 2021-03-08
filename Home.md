@@ -88,24 +88,7 @@ local myDir = _pGlobal.program_directory
 local myGlistenerX = _pGlobal.listener_x
 ```
 
-This does not work with alarms and any other built-ins which are arrays, you have to either do helper methods:
-```lua
--- helpers
--- return alarm[_ind]
-function getalarm(_pSelf, _ind)
-	return GMLua_getvar(_pSelf, GMLVar_alarm, _ind)
-end
-
--- alarm[_ind] = _val
-function setalarm(_pSelf, _ind, _val)
-	return GMLua_setvar(_pSelf, GMLVar_alarm, _val, _ind)
-end
-
-local myAlarm0 = getalarm(_pSelf, 0)
-setalarm(_pSelf, 0, 222)
-```
-
-Or use functions such as `alarm_set`/`alarm_get` OR `instance_find` instead of `instance_id` array.
+Also since libLassebq v2.0, alarms and other built-in array variables are properly supported.
 
 ### Runtime functions
 
@@ -121,6 +104,62 @@ Keep in mind that in Lua you can assign methods to variables, so you don't have 
 Grt = GMLScript_room_transition
 Grt(room_of_the_pug, 1) -- will transition to `room_of_the_pug` with mode `1`.
 ```
+
+### Script hooking
+
+You can define two hooks on a script, `Before` and `After`.
+
+When at least one of them is defined, the script is being detoured with a special Lua routine that works like this:
+
+If `Before` is defined, it will be executed, if `Before` returned something, the routine will return that value without executing the original script and `After`.
+
+Then if `Before` didn't return anything, the original script is executed.
+
+Then if `After` hook is defined, it will be executed and the original script's return value will be provided as the fourth argument.
+
+If `After` returned something, the result will be replaced with After's return value.
+
+Then the Lua routine returns.
+
+That means you can prevent the original script from executing in the first place by returning something from `Before`.
+
+And you can also hijack the return value by returning from `After`.
+
+Also, `_args` is the arguments that were provided to the script, it's just a regular Lua array.
+
+Lua example:
+```lua
+local scr_test = { }
+local obj_some = { }
+
+function obj_some.Create(_pSelf, _pOther)
+    -- do some stuff.
+end
+
+function scr_test.Before(_pSelf, _pOther, _args)
+    for i,v in ipairs(_args) do
+        print(i,v)
+    end
+end
+
+function scr_test.After(_pSelf, _pOther, _args, _ret)
+    return _ret -- don't have to do this actually.
+end
+
+return { obj_some=obj_some, scr_test=scr_test }
+```
+
+Also, if you want to get the current index of your script, use the global variable `GMLua_Detours_Index`.
+
+That variable is an integer asset index of your script and IT IS ONLY VALID INSIDE `Before` and `After` HOOKS, IT IS `nil` AT ALL OTHER TIMES.
+
+You can get the script's name like so:
+```lua
+local myname = GML_script_get_name(GMLua_Detours_Index)
+print("i am script: ", myname)
+```
+
+Oh, and keep in mind that if you call your script via `GMLScript_` while being inside `Before` or `After`, this will cause an infinite loop.
 
 ### Constants and asset indexes
 
@@ -147,7 +186,7 @@ Valid lines:
 
 - `waitForDebugger` - will wait for the Visual Studio's debugger after loading the config in the config loader function.
 
-- `addScripts` - reserved.
+- `addScripts` - hook GML scripts in the first place or not? if your computer has problems with handling Detours (weird AV?), consider removing it.
 
 Invalid or empty lines are simply ignored.
 
