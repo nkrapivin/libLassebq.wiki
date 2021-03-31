@@ -9,8 +9,6 @@ libLassebq is an experimental modding SDK for YYC games, featuring a GMLua backe
 
 ## Installation
 
-For The Swords of Ditto, see `README_Ditto.txt` in the libLassebq package for that game.
-
 Extract the libLassebq package to your game folder, then open the game's `data.win` in UndertaleModTool and run the `llbqInjector.csx` script.
 
 Then run the game and *observe the magic.*
@@ -73,7 +71,7 @@ Returns nothing.
 
 ### Metamethods
 
-GMLInstances have two metamethods, `__index` and `__newindex`.
+GMLInstances have two metamethods, `__index` and `__newindex`. Also `__tostring` is defined but it's useless.
 
 With these, you can access instance variables as if you were accessing an array, e.g.:
 ```lua
@@ -88,11 +86,22 @@ local myDir = _pGlobal.program_directory
 local myGlistenerX = _pGlobal.listener_x
 ```
 
+Or assign values to instance variables:
+```lua
+_pSelf.x = 222.0
+_pSelf.y = 137 + _pSelf.x
+_pGlobal.version_string = _pGlobal.version_string .. "/libLassebq!"
+```
+
 Also since libLassebq v2.0, alarms and other built-in array variables are properly supported.
 
 ### Runtime functions
 
-They all have the `GML_` prefix, so if you want to call `draw_set_halign`, you'd call `GML_draw_set_halign`.
+They all have the `GML_` prefix, so if you want to call `draw_set_halign`, you'd call `GML_draw_set_halign`:
+```lua
+GML_window_set_caption("whatever")
+GML_room_goto_next()
+```
 
 ### Scripts
 
@@ -107,7 +116,7 @@ Grt(room_of_the_pug, 1) -- will transition to `room_of_the_pug` with mode `1`.
 
 ### Script hooking
 
-You can define two hooks on a script, `Before` and `After`.
+You can define two hooks on a GML script, `Before` and `After`.
 
 When at least one of them is defined, the script is being detoured with a special Lua routine that works like this:
 
@@ -159,7 +168,7 @@ local myname = GML_script_get_name(GMLua_Detours_Index)
 print("i am script: ", myname)
 ```
 
-Oh, and keep in mind that if you call your script via `GMLScript_` while being inside `Before` or `After`, this will cause an infinite loop.
+Oh, and keep in mind that if you call your script via `GMLScript_` while being inside `Before` or `After`, this will cause an infinite loop. (because recursion!)
 
 ### Constants and asset indexes
 
@@ -180,11 +189,11 @@ Valid lines:
 
 - `addCollisionEvents` - Enable generation of collision event names, will slow down the loading times drastically.
 
-- `ignoreLuaErrors` - will ignore Lua errors, this is very evil and should not be used unless you really have to.
+- `ignoreLuaErrors` - will ignore Lua errors, this is very evil and should not be used unless you really have to. (only Lua errors are ignored, if an error happens in the GameMaker engine itself, the game WILL close itself, as this cannot be handled by libLassebq!)
 
-- `noConsole` - won't allocate the console window when starting up.
+- `noConsole` - won't allocate the console window when starting up. Useful if you want to stay silent hehe.
 
-- `waitForDebugger` - will wait for the Visual Studio's debugger after loading the config in the config loader function.
+- `waitForDebugger` - will wait for the Visual Studio's debugger after loading the config in the config loader function. Only I use this when I need to, just ignore it :p
 
 - `addScripts` - hook GML scripts in the first place or not? if your computer has problems with handling Detours (weird AV?), consider removing it.
 
@@ -193,18 +202,29 @@ Invalid or empty lines are simply ignored.
 ### Adding new scripts (Loadlist file)
 To add your scripts to GMLua, you edit the `loadlist.txt` file, this file is just a list of paths to .lua scripts.
 
+Compiled lua scripts are also supported just fine. Specify them exactly as you would specify a text lua script.
+
+Keep in mind that the script is first executed to determine which object events and scripts it's hooking, then libLassebq will patch these events/scripts and continue to the next script in the list.
+
+That means, you cannot patch new object events or hook new GML scripts after the game has started, for that, you need to run the game again.
+
+Kinda sucks if you **LOVE** live-coding, but that's the best I can do.
+
 ### Replacing or adding object events.
 To do anything meaningful, you'd want to replace or append your code to an object event.
 
-By default, libLassebq will provide an empty persistent object named `obj_libLassebq` added to the first room of the game, you are safe to replace any events in it, Create and Game Start will work too.
+By default, libLassebq will provide an empty persistent object named `obj_libLassebq` added to the first room of the game, you are safe to replace any events in it, Create and Game Start will work too. (**DOES NOT WORK ON DITTO BECAUSE IT'S A WEIRD GAME! USE obj_controller!**)
 
 Although you can use any object in the game.
 
-To replace an event, you declare a function named `objectName_eventName` that takes two arguments (both are lightuserdata).
-
-For example:
+To replace an event, you declare a table named however you want, for example:
 ```lua
-function obj_libLassebq_Create(_pSelf, _pOther)
+local what = { }
+```
+
+Then you declare a function which's name matches the name of the event you want to replace, for example:
+```lua
+function what.Step(_pSelf, _pOther)
     --[[
         _pSelf is the pointer to your current instance (here, it's a pointer to an instance of obj_libLassebq).
         _pOther is only used in Collision events, points to an instance that collided with _pSelf,
@@ -213,7 +233,27 @@ function obj_libLassebq_Create(_pSelf, _pOther)
 end
 ```
 
-If an event already exists, your Lua function will be executed after it. Same for scripts, if a script had already added it's function, your function will be executed after it. The order of execution is defined by order of the scripts in `loadlist.txt`.
+And, VERY IMPORTANT, you MUST return a table AT THE END of the script (NOT IN A FUNCTION), where `key` is the object/script's name, and `value` is the table with events (or `Before`/`After` hooks), the final script would look like this:
+
+```lua
+local what = { }
+
+function what.Step(_pSelf, _pOther)
+    --[[
+        _pSelf is the pointer to your current instance (here, it's a pointer to an instance of obj_libLassebq).
+        _pOther is only used in Collision events, points to an instance that collided with _pSelf,
+        at any other times it points to any random instance (or even the same as _pSelf) and should NOT be used.
+    ]]--
+end
+
+return { obj_libLassebq=what } -- t["obj_libLassebq"] = what
+```
+
+This will define a new Step event in `obj_libLassebq`.
+
+If an event already exists (already used by the game), your Lua function will be executed **after** it. However GML scripts can define `Before` and `After` hooks, more on that above.
+
+The order of execution is defined by the order of the scripts in `loadlist.txt`.
 
 Here's a list of valid event names: https://github.com/nkrapivin/libLassebq/blob/master/libLassebq/Data.cpp#L10
 
@@ -236,7 +276,3 @@ This is intentional and will not be removed.
 This game doesn't like when a new object is added, as such you cannot use `obj_libLassebq` in your mods,
 
 please use any other persistent object.
-
-Oh, also the installation method is different, we can't edit the .win, but we can proxy around an extension Ditto is already using `ram.dll`.
-
-For more information, see `README_Ditto.txt` in the Ditto package of libLassebq.
