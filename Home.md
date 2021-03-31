@@ -2,6 +2,10 @@
 
 libLassebq is an experimental modding SDK for YYC games, featuring a GMLua backend to execute Lua code inside object events.
 
+**Russische sprache версия находится вот здесь: https://github.com/nkrapivin/libLassebq/wiki/Russian-Home**
+
+For those who don't speak Russian, this is the English version. :)
+
 ## Supported Games (Name, Version, OS/Platform, Developer/Publisher)
 - Katana ZERO, v1.0.5, Windows Steam, Askiisoft.
 - Katana ZERO, v1.0.5, Windows GOG, Askiisoft.
