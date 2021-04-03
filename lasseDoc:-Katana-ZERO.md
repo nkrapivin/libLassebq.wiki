@@ -2,6 +2,10 @@
 
 lasseDoc is a series of articles where I try to reverse-engineer GML scripts, I am sorry.
 
+I mostly use GHIDRA and static analysis, but if the script is huge, I use `Before` hooks in libLassebq.
+
+(`Before` hooks are neat, please don't underrate them!)
+
 ## room_transition
 ```js
 /// @function room_transition(roomIndex,transitionType)
