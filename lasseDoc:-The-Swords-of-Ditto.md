@@ -2,6 +2,12 @@
 
 lasseDoc is a series of articles where I try to reverse-engineer GML scripts, I am sorry.
 
+I kinda have a love-hate relationship with this game,
+
+all I looked at are save/load/encryption scripts,
+
+since I was mostly in an angry/frustrated mood while looking at them, I forgot most of the stuff, sorry!
+
 ## get_key_array
 ```js
 /// @function get_key_array
