@@ -83,3 +83,27 @@ I mostly use GHIDRA and static analysis, but if the script is huge, I use `Befor
 // They load the data, do something with it, call random_set_seed, call generate_hash() and compare the hash.
 // If the seeds generated were wrong, it goes to rm_loadfail which forces you into deleting your savefile :p
 ```
+
+## clear_screen
+```js
+/// @function clear_screen()
+/// @description Destroys effect objects and stops sounds.
+/// @returns nothing
+
+// Does it call any Runtime functions? If so, list them:
+// instance_create_depth
+// instance_destroy
+// audio_stop_sound
+// YYWithIterator Constructor/Destructor (aka the with() statement)
+
+// Does it call any GML scripts? If so, list them:
+// [compatibility] instance_create
+
+// Does it reference any variables? If so, list them:
+// seems like no
+
+// Any additional info you would like to list? If so, please do:
+// Well yeah it's just a bunch of with (obj_some_effect) instance_destroy(); lines
+// +audio_stop_sound at the end
+// also seems to create an instance of some object, unknown which one cuz GHIDRA bugged at me.
+```
