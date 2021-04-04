@@ -30,14 +30,14 @@ I mostly use GHIDRA and static analysis, but if the script is huge, I use `Befor
 
 ## draw_bg_parallax
 ```js
-/// @function draw_bg_parallax(sprIndex,imgIndex,x,y,xscale,yscale,unknown)
+/// @function draw_bg_parallax(sprIndex,imgIndex,x,y,xscale,yscale,depth)
 /// @param {sprite} sprIndex Sprite index to use (be it a compatibility-bg-sprite or an actual sprite)
 /// @param {real} imgIndex Weird, this is draw_bg_parallax, why would it need an image index?! Oh well...
 /// @param {real} x meow
 /// @param {real} y do i need to explain this?
 /// @param {real} xscale scale x factor
 /// @param {real} yscale scale y factor
-/// @param unknown No idea, **seems** to be unused?
+/// @param {real} depth Depth effect scaler. Must be a negative value for the background effect to work
 /// @returns nothing
 
 // Does it call any Runtime functions? If so, list them:
