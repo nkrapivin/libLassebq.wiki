@@ -201,7 +201,29 @@ Valid lines:
 
 - `addScripts` - hook GML scripts in the first place or not? if your computer has problems with handling Detours (weird AV?), consider removing it.
 
+- `iWannaMakeMyOwnObjectsKthx` - enables parsing of the `GMLuaNewObjects.txt` file used to define new objects (see below).
+
 Invalid or empty lines are simply ignored.
+
+### Adding new objects (entierly new objects, not just adding code)
+Sometimes to componentize your mod, you may want to add your own very new objects into the game.
+
+To do that, add the appropriate config line which enables that, and in `GMLuaNewObjects.txt` type names of the objects you want to add.
+
+All of them will be created with default properties, depth = 0, visible = true, solid = false, persistent = false, etc.
+
+They will not be placed into any room, unless you desire so (`GML_instance_create_depth/layer`), you can also change various properties of your new objects via `GML_object_set_*` functions. (except for the name!)
+
+If your name conflicts with an existing asset, or an object, it will not be added and a message will be printed into the console.
+
+Example file:
+```
+obj_mod_controller
+obj_mod_playertrack
+obj_mod_hud
+```
+
+Empty lines or the ones that only contain spaces are not read at all.
 
 ### Adding new scripts (Loadlist file)
 To add your scripts to GMLua, you edit the `loadlist.txt` file, this file is just a list of paths to .lua scripts.
