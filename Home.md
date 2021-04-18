@@ -199,6 +199,8 @@ Valid lines:
 
 - `waitForDebugger` - will wait for the Visual Studio's debugger after loading the config in the config loader function. Only I use this when I need to, just ignore it :p
 
+- `enableBeforeEvents` - enable support for execution of Lua code before events, name the function `Before[Event name here]`.
+
 - `addScripts` - hook GML scripts in the first place or not? if your computer has problems with handling Detours (weird AV?), consider removing it.
 
 - `iWannaMakeMyOwnObjectsKthx` - enables parsing of the `GMLuaNewObjects.txt` file used to define new objects (see below).
