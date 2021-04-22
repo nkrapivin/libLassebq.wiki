@@ -24,6 +24,21 @@ Using GMLua's API may be a bit tricky, but once you get it, it becomes really po
 
 Your libLassebq package should come with a `test.lua` file with some very basic explanation of the functions. But if you still don't get how to use it, here's the information about GMLua functions:
 
+### GMLua_with
+`GMLua_with(inst_or_object:GMLInstance or integer, thing:function)`
+
+inst_or_object - can be an instance id, an object index, `all` keyword, or a GMLInstance.
+
+thing - function to execute in the GMLInstance's context
+
+The function has to take two arguments, `_pSelf` and `_pOther`, just like an object event.
+
+Since `with()` is a loop in GM, when an object index or `all` is passed, it will execute this function in a loop.
+
+If you wish to break out of it, simply return any value, not just `return`, but `return 0` for example.
+
+**Please please please do not call instance_destroy or any other functions that affect the instance order for god's sake.**
+
 ### GMLua_getvar
 `GMLua_getvar(inst:lightuserdata, varid:GMLVar, [arrayIndex:integer])`
 
